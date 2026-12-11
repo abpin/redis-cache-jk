@@ -5,7 +5,8 @@ Usage, from the repository root:
     python tools/make_release.py RELEASE_NOTES.md
 
 The release is tagged with the `Version` header of `redis-cache-jk.php`, on the current
-commit, and gets `dist/redis-cache-jk.zip` attached. Before publishing, the script checks
+commit, and gets `dist/redis-cache-jk.zip` attached: build it first with
+`python tools/build_zip.py`. Before publishing, the script checks
 that both version headers agree, that the zip holds that version, and that the commit
 has been pushed.
 
@@ -48,11 +49,11 @@ if dropin != tag:
     sys.exit(f'Version mismatch: redis-cache-jk.php has {tag}, includes/object-cache.php has {dropin}.')
 
 if not os.path.exists(ZIP):
-    sys.exit(f'{ZIP} not found. Build the zip first.')
+    sys.exit(f'{ZIP} not found. Run python tools/build_zip.py first.')
 with zipfile.ZipFile(ZIP) as archive:
     zipped = version_of(archive.read('redis-cache-jk/redis-cache-jk.php').decode('utf-8'), ZIP)
 if zipped != tag:
-    sys.exit(f'{ZIP} holds version {zipped}, not {tag}. Rebuild the zip.')
+    sys.exit(f'{ZIP} holds version {zipped}, not {tag}. Run python tools/build_zip.py again.')
 
 target = git('rev-parse', 'HEAD')
 git('fetch', '--quiet', 'origin')
